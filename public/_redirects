@@ -1,0 +1,1 @@
+/bot/:botId  /index.html?botId=:botId  200
