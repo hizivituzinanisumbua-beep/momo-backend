@@ -15,12 +15,20 @@
             // 1. Read from URL FIRST
             let botId = params.get('botId');
 
-            // 2. Fall back to localStorage ONLY if URL is empty
+            // 2. NEW: If it's missing, try to get it from the clean URL (/bot/bot1)
+            if (!botId) {
+                const pathParts = window.location.pathname.split('/');
+                if (pathParts[1] === 'bot' && pathParts[2]) {
+                    botId = pathParts[2];
+                }
+            }
+
+            // 3. Fall back to localStorage ONLY if URL is empty
             if (!botId) {
                 botId = localStorage.getItem('botId');
             }
 
-            // 3. If STILL empty, refuse to proceed. Do NOT default to any bot.
+            // 4. If STILL empty, refuse to proceed. Do NOT default to any bot.
             if (!botId || botId === 'test_bot' || botId === 'undefined' || botId === 'null') {
                 document.documentElement.innerHTML =
                     '<body style="font-family:Arial;padding:40px;text-align:center;color:#c0392b">' +
@@ -31,17 +39,17 @@
                 throw new Error('botId missing from URL and localStorage');
             }
 
-            // 4. Persist so later pages inherit it
+            // 5. Persist so later pages inherit it
             localStorage.setItem('botId', botId);
 
-            // 5. Ensure the URL always carries botId
+            // 6. Ensure the URL always carries botId (if it was originally in the ?query)
             if (params.get('botId') !== botId) {
                 params.set('botId', botId);
                 const newUrl = window.location.pathname + '?' + params.toString() + window.location.hash;
                 window.history.replaceState({}, '', newUrl);
             }
 
-            // 6. Expose globally
+            // 7. Expose globally
             window.__BOT_ID__ = botId;
 
             console.log('🆔 botId resolved immediately:', botId);
