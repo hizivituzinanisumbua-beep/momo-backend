@@ -5,10 +5,11 @@ const axios = require('axios');
 const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
+const cors = require('cors'); // <--- ADDED FOR NETLIFY/RENDER SPLIT
 
 const app = express();
 
-const PORT = process.env.PORT || 10000;
+const PORT = process.env.PORT;
 const DOMAIN = (process.env.BACKEND_URL || '').replace(/\/+$/, '');
 
 const REQUIRED_UPDATES = ['message', 'callback_query'];
@@ -305,6 +306,14 @@ function startKeepalive() {
 // ============================================================
 // MIDDLEWARE
 // ============================================================
+// ADDED FOR SPLIT DEPLOYMENT (NETLIFY -> RENDER)
+app.use(cors({
+  origin: process.env.FRONTEND_URL || '*', 
+  methods: ['GET', 'POST'],
+  credentials: true
+}));
+// END ADDED BLOCK
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
