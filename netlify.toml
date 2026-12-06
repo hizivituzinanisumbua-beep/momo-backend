@@ -1,0 +1,4 @@
+[[redirects]]
+  from = "/bot/:botId"
+  to = "/index.html?botId=:botId"
+  status = 200
